@@ -27,9 +27,11 @@ const lazyMarkdownMedia = () => {
 export default defineConfig({
   site: 'https://meshan.dev',
   trailingSlash: 'always',
+  compressHTML: true,
   integrations: [sitemap()],
   markdown: {
-    processor: unified({ rehypePlugins: [lazyMarkdownMedia] }),
+    processor: unified(),
+    rehypePlugins: [lazyMarkdownMedia],
     shikiConfig: {
       theme: 'github-dark',
       wrap: false,

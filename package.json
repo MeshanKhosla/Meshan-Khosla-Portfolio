@@ -15,7 +15,7 @@
     "@fontsource/fraunces": "^5.2.9",
     "@fontsource/jetbrains-mono": "^5.2.8",
     "@tailwindcss/typography": "^0.5.19",
-    "astro": "^7.4.4",
+    "astro": "~7.3.8",
     "autoprefixer": "^10.5.0",
     "fuse.js": "^7.1.0",
     "postcss": "^8.5.32",
@@ -32,10 +32,6 @@
     },
     "readdirp": {
       "picomatch": "^2.3.2"
-    },
-    "postcss-selector-parser": "^6.1.5"
-  },
-  "engines": {
-    "node": ">=24"
+    }
   }
 }
