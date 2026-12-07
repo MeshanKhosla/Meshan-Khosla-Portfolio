@@ -35,7 +35,16 @@ The structure of a GPU with memory looks something like this:
 
 The real thing looks like this:
 
-![H100 package](/coffee-codex/trainium/h100-package.webp)
+<img
+  src="/coffee-codex/trainium/h100-package-1280.webp"
+  srcset="/coffee-codex/trainium/h100-package-768.webp 768w, /coffee-codex/trainium/h100-package-1280.webp 1280w"
+  sizes="auto, (min-width: 768px) 672px, calc(100vw - 3rem)"
+  width="1280"
+  height="1085"
+  alt="H100 package"
+  loading="lazy"
+  decoding="async"
+/>
 
 *Image from SemiAnalysis.*
 

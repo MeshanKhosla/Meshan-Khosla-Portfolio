@@ -81,6 +81,7 @@ const isActive = (href: string) => {
       {navLinks.map((link) => (
         <a
           href={link.href}
+          data-nav-prefetch={link.href !== currentPath ? '' : undefined}
           class:list={[
             'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
             isActive(link.href)
@@ -157,18 +158,6 @@ const isActive = (href: string) => {
 
     if (!sidebar || !overlay) return;
 
-    // Check if sidebar is collapsed (from html class set in head)
-    const isCollapsed = document.documentElement.classList.contains('sidebar-collapsed');
-    
-    // Show/hide expand button based on state
-    if (expandBtn) {
-      if (isCollapsed && window.innerWidth >= 1024) {
-        expandBtn.classList.remove('hidden');
-      } else {
-        expandBtn.classList.add('hidden');
-      }
-    }
-
     // Mobile toggle
     mobileToggle?.addEventListener('click', () => {
       sidebar.classList.toggle('-translate-x-full');
@@ -193,13 +182,11 @@ const isActive = (href: string) => {
     function collapseSidebar() {
       localStorage.setItem('sidebar-collapsed', 'true');
       document.documentElement.classList.add('sidebar-collapsed');
-      expandBtn?.classList.remove('hidden');
     }
 
     function expandSidebar() {
       localStorage.setItem('sidebar-collapsed', 'false');
       document.documentElement.classList.remove('sidebar-collapsed');
-      expandBtn?.classList.add('hidden');
     }
   }
 
@@ -212,9 +199,8 @@ const isActive = (href: string) => {
     transition: transform 200ms ease-out;
   }
   
-  /* No transition on initial load or during navigation */
-  :global(html.sidebar-no-transition) #sidebar {
-    transition: none !important;
+  :global(html.sidebar-collapsed) #sidebar-expand {
+    @apply lg:block;
   }
   
   /* When sidebar is collapsed on desktop - use transform only */

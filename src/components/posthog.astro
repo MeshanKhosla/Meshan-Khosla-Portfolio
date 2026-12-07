@@ -51,9 +51,17 @@
     }
   };
 
-  if (document.readyState === 'complete') {
-    schedulePostHog();
+  const scheduleAfterLoad = () => {
+    if (document.readyState === 'complete') {
+      schedulePostHog();
+    } else {
+      window.addEventListener('load', schedulePostHog, { once: true });
+    }
+  };
+
+  if (document.prerendering) {
+    document.addEventListener('prerenderingchange', scheduleAfterLoad, { once: true });
   } else {
-    window.addEventListener('load', schedulePostHog, { once: true });
+    scheduleAfterLoad();
   }
 </script>

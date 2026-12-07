@@ -46,6 +46,8 @@
 </div>
 
 <script>
+  import { blogCardImageSizes } from '../utils/blog-image';
+
   interface SearchPost {
     slug: string;
     title: string;
@@ -164,14 +166,14 @@
           const ratio = document.createElement('div');
           ratio.className = 'aspect-[16/10] overflow-hidden';
           const image = document.createElement('img');
-          image.src = post.image.src;
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          image.sizes = blogCardImageSizes;
           image.srcset = post.image.srcset;
-          image.sizes = '(min-width: 1024px) calc((100vw - 17rem) / 3), (min-width: 768px) 50vw, 100vw';
+          image.src = post.image.src;
           image.alt = post.title;
           image.width = 800;
           image.height = 500;
-          image.loading = 'lazy';
-          image.decoding = 'async';
           image.className = 'w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105';
           ratio.append(image);
           imageWrap.append(ratio);

@@ -1,0 +1,23 @@
+---
+const earlyLinks = 'a[data-nav-prefetch], [data-posts-grid] > article:first-child > a';
+const articleLinks = '[data-recent-posts] a, [data-posts-grid] a, [data-search-results] a';
+const rules = {
+  prefetch: [{ where: { selector_matches: earlyLinks }, eagerness: 'immediate' }],
+  prerender: [
+    ...(Astro.url.pathname === '/' ? [{ urls: ['/blog/'], eagerness: 'immediate' }] : []),
+    {
+      where: { and: [{ href_matches: '/blog/*/' }, { selector_matches: articleLinks }] },
+      eagerness: 'moderate',
+    },
+  ],
+};
+---
+
+<script is:inline type="speculationrules" set:html={JSON.stringify(rules)}></script>
+<script is:inline define:vars={{ earlyLinks }}>
+  // Let Astro warm the same links on browsers without native document prefetch.
+  const strategy = HTMLScriptElement.supports?.('speculationrules') ? 'false' : 'load';
+  for (const link of document.querySelectorAll(earlyLinks)) {
+    link.dataset.astroPrefetch = strategy;
+  }
+</script>

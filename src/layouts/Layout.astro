@@ -1,5 +1,6 @@
 ---
 import Sidebar from '../components/Sidebar.astro';
+import NavigationHints from '../components/NavigationHints.astro';
 import PostHog from '../components/posthog.astro';
 import '../styles/global.css';
 
@@ -55,41 +56,30 @@ const currentPath = Astro.url.pathname;
     <!-- Theme and sidebar initialization (prevent flash) -->
     <script is:inline>
       (function() {
-        // Theme - default to dark mode
-        const theme = (() => {
-          const savedTheme = localStorage.getItem('theme');
-          if (savedTheme === 'dark' || savedTheme === 'light') {
-            return savedTheme;
-          }
-          return 'dark'; // Default to dark mode
-        })();
-        if (theme === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
-        
-        // Sidebar collapsed state - apply to html immediately with no-transition
-        const sidebarCollapsed = localStorage.getItem('sidebar-collapsed') === 'true';
-        if (sidebarCollapsed && window.innerWidth >= 1024) {
-          document.documentElement.classList.add('sidebar-collapsed', 'sidebar-no-transition');
-        }
-      })();
-    </script>
-    
-    <!-- Remove no-transition classes after page load -->
-    <script>
-      document.addEventListener('DOMContentLoaded', () => {
-        requestAnimationFrame(() => {
+        const root = document.documentElement;
+        function syncAppearance() {
+          root.classList.add('no-transitions');
+          root.classList.toggle('dark', localStorage.getItem('theme') !== 'light');
+          root.classList.toggle('sidebar-collapsed', localStorage.getItem('sidebar-collapsed') === 'true');
           requestAnimationFrame(() => {
-            document.documentElement.classList.remove('sidebar-no-transition', 'no-transitions');
+            requestAnimationFrame(() => root.classList.remove('no-transitions'));
           });
+        }
+
+        syncAppearance();
+        if (document.prerendering) {
+          document.addEventListener('prerenderingchange', syncAppearance, { once: true });
+        }
+        window.addEventListener('pageshow', (event) => {
+          if (event.persisted) syncAppearance();
         });
-      });
+      })();
     </script>
 
     <PostHog />
   </head>
   <body class="min-h-screen">
-    <Sidebar currentPath={currentPath} transition:persist />
+    <Sidebar currentPath={currentPath} />
     
     <!-- Main Content Area -->
     <div id="main-content" class="main-content min-h-screen flex flex-col">
@@ -109,6 +99,7 @@ const currentPath = Astro.url.pathname;
         </div>
       </footer>
     </div>
+    <NavigationHints />
   </body>
 </html>
 
@@ -124,8 +115,4 @@ const currentPath = Astro.url.pathname;
     @apply lg:pl-0;
   }
   
-  /* No transition on initial load if collapsed */
-  html.sidebar-no-transition .main-content {
-    transition: none;
-  }
 </style>

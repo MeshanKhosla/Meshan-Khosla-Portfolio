@@ -4,7 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import GridCard from '../../components/GridCard.astro';
 import SearchBox from '../../components/SearchBox.astro';
 import Pagination from '../../components/Pagination.astro';
-import { getBlogImageSources } from '../../utils/blog-image';
+import { blogCardImageSizes, getBlogImageSources } from '../../utils/blog-image';
 
 // Get all blog posts sorted by date
 const allPosts = (await getCollection('blog')).sort(
@@ -58,7 +58,7 @@ const formatDate = (date: Date) => {
           url={`/blog/${post.id}/`}
           image={getBlogImageSources(post.data.heroImage).src}
           imageSrcset={getBlogImageSources(post.data.heroImage).srcset}
-          imageSizes="(min-width: 1024px) calc((100vw - 17rem) / 3), (min-width: 768px) 50vw, 100vw"
+          imageSizes={blogCardImageSizes}
           meta={formatDate(post.data.pubDate)}
           slug={post.id}
         />
