@@ -10,13 +10,16 @@ interface Props {
   image?: string;
 }
 
+const defaultImage = '/site-preview.png';
 const {
   title = 'Meshan Khosla',
   description = 'Portfolio of Meshan Khosla - Software Development Engineer at AWS, UC Berkeley Computer Science graduate.',
-  image = '/profile.jpg',
+  image = defaultImage,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://meshan.dev');
+const previewImage = new URL(image, canonicalURL.origin);
+const previewImageAlt = image === defaultImage ? 'Meshan Khosla' : title;
 const currentPath = Astro.url.pathname;
 ---
 
@@ -44,14 +47,16 @@ const currentPath = Astro.url.pathname;
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(image, Astro.site || 'https://meshan.dev')} />
+    <meta property="og:image" content={previewImage} />
+    <meta property="og:image:alt" content={previewImageAlt} />
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:url" content={canonicalURL} />
     <meta property="twitter:title" content={title} />
     <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={new URL(image, Astro.site || 'https://meshan.dev')} />
+    <meta property="twitter:image" content={previewImage} />
+    <meta property="twitter:image:alt" content={previewImageAlt} />
 
     <!-- Theme and sidebar initialization (prevent flash) -->
     <script is:inline>
