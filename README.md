@@ -1,4 +1,4 @@
-# Hosted site: [meshan.dev](https://www.meshan.dev)
+# Hosted site: [meshan.dev](https://meshan.dev)
 
 ## Usage
 

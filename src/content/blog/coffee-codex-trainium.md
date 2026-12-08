@@ -1,6 +1,6 @@
 ---
 title: "Coffee Codex - Trainium"
-description: "Learning about Trainium 3SR and GPUs in general"
+description: "Learning how GPUs move data and what AWS changed in Trainium3"
 pubDate: "Dec 05, 2026"
 heroImage: "/coffee-codex/trainium/cover.webp"
 heroImageWidth: 1914

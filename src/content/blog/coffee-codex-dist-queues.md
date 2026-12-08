@@ -1,6 +1,6 @@
 ---
 title: "Coffee Codex - Durable Queues"
-description: "Learning about from DBOS about how Distributed Queues were solved"
+description: "Learning how DBOS builds durable distributed queues on Postgres"
 pubDate: "Sep 13, 2025"
 heroImage: "/coffee-codex/dist-queues/cover.png"
 ---

@@ -1,6 +1,6 @@
 ---
 title: "Coffee Codex - Convex Client"
-description: "Learning about the the convex.dev client"
+description: "Learning how the Convex client keeps query results in sync"
 pubDate: "July 26, 2025"
 heroImage: "/coffee-codex/convex/cover.png"
 ---

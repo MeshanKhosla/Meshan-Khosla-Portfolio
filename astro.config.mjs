@@ -28,7 +28,12 @@ export default defineConfig({
   site: 'https://meshan.dev',
   trailingSlash: 'always',
   compressHTML: true,
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      // Single-segment Shipped subpages are compatibility aliases.
+      filter: (url) => !/^\/shipped\/[^/]+\/$/.test(new URL(url).pathname),
+    }),
+  ],
   markdown: {
     processor: unified(),
     rehypePlugins: [lazyMarkdownMedia],

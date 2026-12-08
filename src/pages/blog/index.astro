@@ -5,6 +5,7 @@ import GridCard from '../../components/GridCard.astro';
 import SearchBox from '../../components/SearchBox.astro';
 import Pagination from '../../components/Pagination.astro';
 import { blogCardImageSizes, getBlogImageSources } from '../../utils/blog-image';
+import { blogDescription, blogName } from '../../utils/site-metadata';
 
 // Get all blog posts sorted by date
 const allPosts = (await getCollection('blog')).sort(
@@ -25,7 +26,7 @@ const formatDate = (date: Date) => {
 
 ---
 
-<Layout title="Blog" description="Technical blog posts about distributed systems, software engineering, and more.">
+<Layout title={blogName} description={blogDescription}>
   <div class="p-6 lg:p-12">
     <!-- Header -->
     <header class="max-w-4xl mb-10">

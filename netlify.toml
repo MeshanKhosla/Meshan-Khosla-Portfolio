@@ -85,3 +85,8 @@
   for = "/projects/"
   [headers.values]
     Cache-Control = "public, max-age=60, must-revalidate"
+
+[[redirects]]
+  from = "/social_img.png"
+  to = "/site-preview.png"
+  status = 301
