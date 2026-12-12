@@ -4,6 +4,7 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { getBlogImageSources } from '../../utils/blog-image';
 import CodeBlockControls from '../../components/CodeBlockControls.astro';
+import WebGpuTrace from '../../components/WebGpuTrace.astro';
 
 export const getStaticPaths = (async () => {
   const posts = await getCollection('blog');
@@ -75,6 +76,7 @@ const formattedDate = post.data.pubDate.toLocaleDateString('en-US', {
       <Content />
     </div>
     <CodeBlockControls />
+    {post.id === 'coffee-codex-webgpu-safety' && <WebGpuTrace />}
 
     <!-- Footer -->
     <footer class="mt-16 pt-8 border-t border-cream-300 dark:border-ink-lighter">

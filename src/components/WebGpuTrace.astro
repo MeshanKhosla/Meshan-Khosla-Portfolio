@@ -1,0 +1,173 @@
+<template id="webgpu-trace-template">
+  <section class="webgpu-trace not-prose" aria-label="Browser simulation">
+    <div class="trace-browser">
+      <div class="trace-tabs" role="group" aria-label="Browser tabs">
+        <button type="button" data-tab="news" aria-pressed="true">News</button>
+        <button type="button" data-tab="editor" aria-pressed="false">Photo editor</button>
+      </div>
+      <div class="trace-page" data-page="news">
+        <p class="trace-address">news.example</p>
+        <p class="trace-page-title">The Bellevue Brief</p>
+        <button type="button" data-headlines aria-expanded="false">Show headlines</button>
+        <div class="trace-headlines" hidden>
+          <p>Library adds a weekend reading hour</p>
+          <p>New trail opens near downtown</p>
+        </div>
+      </div>
+      <div class="trace-page" data-page="editor" hidden>
+        <p class="trace-address">photos.example</p>
+        <div class="trace-photo">
+          <img src="/coffee-codex/webgpu-safety/demo-landscape.webp" alt="Mountain lake and evergreen trees" loading="lazy" />
+        </div>
+        <label data-blur-control>Blur <input type="range" min="0" max="12" value="0" /></label>
+        <button type="button" data-rotate>Rotate photo</button>
+      </div>
+    </div>
+    <div class="trace-inspector">
+      <div class="trace-heading">
+        <p class="trace-label">Simulated trace</p>
+        <span class="trace-count" aria-hidden="true" hidden></span>
+      </div>
+      <p class="trace-hint">Show the headlines to follow the click.</p>
+      <div class="trace-diagram" role="group" aria-label="Execution flow">
+        <div class="trace-node trace-tab-node" data-step="tab">
+          <span>Chrome tab</span>
+          <strong data-trace-tab>News</strong>
+        </div>
+        <div class="trace-arrow" aria-hidden="true"></div>
+        <div class="trace-hardware" role="group" aria-label="CPU hardware">
+          <p class="trace-hardware-label">CPU</p>
+          <div class="trace-node" data-step="renderer">
+            <strong data-renderer>News renderer</strong>
+            <span>V8 runs JavaScript</span>
+          </div>
+          <div data-gpu-process hidden>
+            <div class="trace-arrow" aria-hidden="true"></div>
+            <div class="trace-node" data-step="process">
+              <strong>Chromium GPU process</strong>
+              <span>Dawn → graphics driver</span>
+            </div>
+          </div>
+        </div>
+        <div data-gpu-hardware hidden>
+          <div class="trace-arrow" aria-hidden="true"></div>
+          <div class="trace-hardware trace-hardware-gpu" role="group" aria-label="GPU hardware">
+            <p class="trace-hardware-label">GPU</p>
+            <div class="trace-node" data-step="shader">
+              <strong>Shader blurs pixels</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="trace-status" aria-live="polite"></p>
+    </div>
+  </section>
+</template>
+
+<script>
+  import './webgpu-trace.css';
+
+  class WebGpuTrace extends HTMLElement {
+    connectedCallback() {
+      if (this.querySelector('.webgpu-trace')) return;
+      const template = document.querySelector<HTMLTemplateElement>('#webgpu-trace-template');
+      if (!template) return;
+
+      const demo = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      const gpu = this.dataset.mode === 'gpu';
+      const tabs = demo.querySelectorAll<HTMLButtonElement>('[data-tab]');
+      const pages = demo.querySelectorAll<HTMLElement>('[data-page]');
+      const hint = demo.querySelector<HTMLElement>('.trace-hint')!;
+      const count = demo.querySelector<HTMLElement>('.trace-count')!;
+      const traceTab = demo.querySelector<HTMLElement>('[data-trace-tab]')!;
+      const renderer = demo.querySelector<HTMLElement>('[data-renderer]')!;
+      const gpuStages = demo.querySelectorAll<HTMLElement>('[data-gpu-process], [data-gpu-hardware]');
+      const nodes = Array.from(demo.querySelectorAll<HTMLElement>('[data-step]'));
+      const status = demo.querySelector<HTMLElement>('.trace-status')!;
+      const headlinesButton = demo.querySelector<HTMLButtonElement>('[data-headlines]')!;
+      const headlines = demo.querySelector<HTMLElement>('.trace-headlines')!;
+      const photo = demo.querySelector('img')!;
+      const blur = demo.querySelector<HTMLInputElement>('input')!;
+      const rotate = demo.querySelector<HTMLButtonElement>('[data-rotate]')!;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const timers: number[] = [];
+      let rotation = 0;
+      let playing = false;
+
+      const clearTrace = () => {
+        timers.forEach((timer) => window.clearTimeout(timer));
+        timers.length = 0;
+        nodes.forEach((node) => node.removeAttribute('aria-current'));
+        demo.removeAttribute('data-current-step');
+        count.hidden = true;
+        status.textContent = '';
+        playing = false;
+      };
+
+      const selectTab = (tab: string) => {
+        clearTrace();
+        tabs.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.tab === tab)));
+        pages.forEach((page) => { page.hidden = page.dataset.page !== tab; });
+        traceTab.textContent = tab === 'news' ? 'News' : 'Photo editor';
+        renderer.textContent = tab === 'news' ? 'News renderer' : 'Photo editor renderer';
+        gpuStages.forEach((stage) => { stage.hidden = !gpu || tab !== 'editor'; });
+        hint.textContent = tab === 'news'
+          ? 'Toggle the headlines to follow the click.'
+          : gpu ? 'Drag Blur to follow an edit.' : 'Rotate the photo to follow the click.';
+      };
+
+      const runTrace = (usesGpu = false) => {
+        clearTrace();
+        const steps = usesGpu ? nodes : nodes.slice(0, 2);
+        count.hidden = false;
+        playing = true;
+        const highlight = (node: HTMLElement, index: number) => {
+          steps[index - 1]?.removeAttribute('aria-current');
+          node.setAttribute('aria-current', 'step');
+          demo.dataset.currentStep = node.dataset.step;
+          count.textContent = `${index + 1} / ${steps.length}`;
+          if (index === steps.length - 1) {
+            playing = false;
+            status.textContent = usesGpu ? 'The shader ran on the GPU.' : `V8 handled the action in the ${renderer.textContent}.`;
+          }
+        };
+        if (reducedMotion.matches) {
+          highlight(steps[steps.length - 1], steps.length - 1);
+          return;
+        }
+        steps.forEach((node, index) => {
+          if (index === 0) highlight(node, index);
+          else timers.push(window.setTimeout(() => highlight(node, index), index * 550));
+        });
+      };
+
+      demo.querySelector<HTMLElement>('[data-blur-control]')!.hidden = !gpu;
+      rotate.hidden = gpu;
+      tabs.forEach((button) => button.addEventListener('click', () => selectTab(button.dataset.tab!)));
+      headlinesButton.addEventListener('click', () => {
+        const open = headlines.hidden;
+        const action = open ? 'Show headlines' : 'Hide headlines';
+        headlines.hidden = !open;
+        headlinesButton.textContent = open ? 'Hide headlines' : 'Show headlines';
+        headlinesButton.setAttribute('aria-expanded', String(open));
+        hint.textContent = action;
+        runTrace();
+      });
+      rotate.addEventListener('click', () => {
+        rotation += 90;
+        photo.style.transform = `rotate(${rotation}deg) scale(${rotation % 180 ? 0.8 : 1})`;
+        hint.textContent = 'Rotate photo';
+        runTrace();
+      });
+      blur.addEventListener('input', () => {
+        photo.style.filter = `blur(${blur.valueAsNumber}px)`;
+        hint.textContent = `Adjust blur · ${blur.value}px`;
+        if (!playing) runTrace(true);
+      });
+      selectTab(gpu ? 'editor' : 'news');
+      this.replaceChildren(demo);
+    }
+  }
+
+  customElements.define('webgpu-trace', WebGpuTrace);
+</script>
